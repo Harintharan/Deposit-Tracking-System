@@ -1,0 +1,156 @@
+### Health Check
+GET http://localhost:3000/api/health
+
+###
+
+### ─────────────────────────────────────────────────────────────────────────
+### WALLET MANAGEMENT (POST /api/wallets)
+### Rules:
+### - address: string, required, must start with "0x", min 10 chars, max 255
+### ─────────────────────────────────────────────────────────────────────────
+
+### 1. Register a wallet — SUCCESS (201)
+POST http://localhost:3000/api/wallets
+Content-Type: application/json
+
+{
+  "address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12"
+}
+
+###
+
+### 2. Register same wallet again — DUPLICATE (409)
+POST http://localhost:3000/api/wallets
+Content-Type: application/json
+
+{
+  "address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12"
+}
+
+###
+
+### 3. Register wallet — VALIDATION ERROR (400) — missing '0x' prefix
+POST http://localhost:3000/api/wallets
+Content-Type: application/json
+
+{
+  "address": "AbCdEf1234567890AbCdEf1234567890AbCdEf12"
+}
+
+###
+
+### 4. Register wallet — VALIDATION ERROR (400) — address too short (<10)
+POST http://localhost:3000/api/wallets
+Content-Type: application/json
+
+{
+  "address": "0xShort"
+}
+
+###
+
+### 5. Register wallet — VALIDATION ERROR (400) — missing address field
+POST http://localhost:3000/api/wallets
+Content-Type: application/json
+
+{}
+
+###
+
+### ─────────────────────────────────────────────────────────────────────────
+### DEPOSIT SIMULATION (POST /api/deposits)
+### Rules:
+### - wallet_address: string, required, must start with "0x"
+### - transaction_hash: string, required, must start with "0x", UNIQUE
+### - amount: number, required, must be strictly > 0
+### ─────────────────────────────────────────────────────────────────────────
+
+### 6. Create deposit — SUCCESS (201)
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "0xTxHash111aaa222bbb333ccc444ddd555eee666fff",
+  "amount": 1.5
+}
+
+###
+
+### 7. Create deposit with SAME hash — IDEMPOTENCY enforced (409)
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "0xTxHash111aaa222bbb333ccc444ddd555eee666fff",
+  "amount": 1.5
+}
+
+###
+
+### 8. Create deposit for UNKNOWN wallet — NOT FOUND (404)
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xNonExistentWalletAddress1234567890",
+  "transaction_hash": "0xTxHashUnique999xxxyyyzzzaaa",
+  "amount": 0.001
+}
+
+###
+
+### 9. Create deposit — VALIDATION ERROR (400) — negative amount
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "0xTxHashNeg111222333",
+  "amount": -100
+}
+
+###
+
+### 10. Create deposit — VALIDATION ERROR (400) — zero amount
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "0xTxHashZero123",
+  "amount": 0
+}
+
+###
+
+### 11. Create deposit — VALIDATION ERROR (400) — amount as string (wrong type)
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "0xTxHashString123",
+  "amount": "one"
+}
+
+###
+
+### 12. Create deposit — VALIDATION ERROR (400) — missing transaction hash prefix
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{
+  "wallet_address": "0xAbCdEf1234567890AbCdEf1234567890AbCdEf12",
+  "transaction_hash": "NoPrefixTxHash123",
+  "amount": 1.5
+}
+
+###
+
+### 13. Create deposit — VALIDATION ERROR (400) — missing all fields
+POST http://localhost:3000/api/deposits
+Content-Type: application/json
+
+{}

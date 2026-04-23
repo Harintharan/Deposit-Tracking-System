@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+
+# Environment Variables
+.env
+.env.test
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
