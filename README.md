@@ -6,6 +6,58 @@ An enterprise-grade, highly resilient backend system for tracking financial depo
 
 This project is built around the **Transactional Outbox Pattern**, which mathematically guarantees no data loss between your database and external webhooks.
 
+```text
+                    ┌───────────────────────┐
+                    │       Client / API    │
+                    │  (Postman / curl /    │
+                    │   requests.http)      │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌───────────────────────┐
+                    │   Express API Server  │
+                    │ (Validation + Routes) │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────────────┐
+                    │      Service Layer           │
+                    │  (Wallet / Deposit Logic)    │
+                    └──────────┬───────────────────┘
+                               │
+                ┌──────────────┴──────────────┐
+                ▼                             ▼
+     ┌──────────────────────┐     ┌──────────────────────┐
+     │   Transactions Table │     │     Outbox Table     │
+     │ (Financial Records)  │     │ (Pending Events)     │
+     └──────────┬───────────┘     └──────────┬───────────┘
+                │                            │
+                └──────────────┬─────────────┘
+                               ▼
+                    ┌───────────────────────┐
+                    │    PostgreSQL DB      │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌───────────────────────┐
+                    │   Outbox Worker       │
+                    │ (Polling + Retry)     │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌───────────────────────┐
+                    │   Dispatcher Layer    │
+                    │ (HTTP Callback Now)   │
+                    │ (Kafka-ready Design)  │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌───────────────────────┐
+                    │ External Callback API │
+                    │   (Webhook Receiver)  │
+                    └───────────────────────┘
+```
+
 1. **API Layer:** Synchronously accepts deposit webhooks/events.
 2. **Database Transaction:** Atomically saves the financial ledger (`Transaction`) AND a pending webhook notification (`Outbox`) in a single PostgreSQL transaction.
 3. **Background Worker:** Asynchronously polls the `Outbox` table and dispatches HTTP calls.
